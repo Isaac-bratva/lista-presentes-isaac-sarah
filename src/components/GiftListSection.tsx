@@ -10,7 +10,7 @@ export default function GiftListSection({
   gifts: GiftWithStatus[];
 }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [displayCount, setDisplayCount] = useState(24);
+  const [displayCount, setDisplayCount] = useState(50);
   const [sortBy, setSortBy] = useState<"default" | "price_asc" | "price_desc">("default");
 
   const filteredGifts = useMemo(() => {
@@ -57,7 +57,7 @@ export default function GiftListSection({
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
-              setDisplayCount(24);
+              setDisplayCount(50);
             }}
             placeholder="Buscar presente (ex: silvio, pix, buffet, lençol, bolo...)"
             className="w-full rounded-full border border-ink/15 bg-cream/50 py-3 pl-11 pr-10 text-sm text-ink outline-none transition focus:border-ink focus:bg-paper"
@@ -136,17 +136,17 @@ export default function GiftListSection({
         <div className="pt-8 text-center space-y-2">
           <button
             type="button"
-            onClick={() => setDisplayCount((prev) => prev + 24)}
+            onClick={() => setDisplayCount((prev) => prev + 50)}
             className="inline-flex items-center gap-2 rounded-full bg-ink px-10 py-4 text-xs font-bold uppercase tracking-[0.2em] text-cream shadow-md transition-all hover:-translate-y-0.5 hover:bg-serenity-deep cursor-pointer"
           >
-            <span>Ver mais presentes (+24)</span>
+            <span>Ver mais presentes (+50)</span>
             <span>↓</span>
           </button>
           <p className="text-xs text-ink-soft">
             Restam mais {filteredGifts.length - displayCount} opções divertidas para ver
           </p>
         </div>
-      ) : filteredGifts.length > 24 ? (
+      ) : filteredGifts.length > 50 ? (
         <div className="pt-8 text-center text-xs uppercase tracking-widest text-ink-soft font-medium">
           🎉 Você viu todos os {filteredGifts.length} presentes da lista!
         </div>

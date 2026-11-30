@@ -11,7 +11,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function PATCH(request: Request, { params }: Params) {
   if (!(await canEditGifts())) {
     return Response.json(
-      { error: "Sem permissão. Entre em /admin com a senha dos noivos e tente de novo." },
+      { error: "Abra o site com ?editar no final do link para liberar a edição." },
       { status: 401 },
     );
   }

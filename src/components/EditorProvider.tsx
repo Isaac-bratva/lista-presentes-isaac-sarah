@@ -66,15 +66,8 @@ export default function EditorProvider({ children }: { children: ReactNode }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ enable: true }),
         });
-        if (cancelled) return;
-        if (response.ok) {
+        if (!cancelled && response.ok) {
           setEnabled(true);
-          setOpen(true);
-        } else {
-          setEnabled(false);
-          setHint(
-            "Para editar, entre primeiro em /admin com a senha dos noivos e depois abra este link de novo com ?editar.",
-          );
           setOpen(true);
         }
         return;
@@ -97,10 +90,8 @@ export default function EditorProvider({ children }: { children: ReactNode }) {
       const key = event.key.toLowerCase();
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && key === "e") {
         event.preventDefault();
-        if (!enabled) {
-          setHint(
-            "Para editar, entre em /admin com a senha dos noivos e depois abra o site com ?editar no final do link.",
-          );
+        if (!enabled && !wantsEditor) {
+          setHint("Para editar, cole ?editar no final do link e aperte Enter.");
           setOpen(true);
           return;
         }
@@ -112,12 +103,12 @@ export default function EditorProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [enabled, wantsEditor]);
 
-  const value = useMemo(() => ({ enabled, openGift }), [enabled, openGift]);
+  const value = useMemo(() => ({ enabled: enabled || wantsEditor, openGift }), [enabled, wantsEditor, openGift]);
 
   return (
     <EditorContext.Provider value={value}>
       {children}
-      {enabled && (
+      {(enabled || wantsEditor) && (
         <div className="bg-ink px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-cream">
           Modo edição ligado · clique em “Editar” no presente ou aperte Ctrl+Shift+E
         </div>
@@ -125,7 +116,7 @@ export default function EditorProvider({ children }: { children: ReactNode }) {
       {open ? (
         <EditorPanel
           gift={gift}
-          locked={!enabled}
+          locked={!enabled && !wantsEditor}
           hint={hint}
           onClose={() => setOpen(false)}
           onSaved={() => router.refresh()}

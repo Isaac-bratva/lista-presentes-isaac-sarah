@@ -139,7 +139,11 @@ export default function PurchaseTracker({
       item.guestName || "Anônimo",
       item.giftTitle,
       (item.amountCents / 100).toFixed(2).replace(".", ","),
-      item.paymentMethod === "credit_card" ? "Cartão" : "PIX",
+      item.paymentMethod === "credit_card"
+        ? "Cartão"
+        : item.paymentMethod === "store"
+          ? "Loja online"
+          : "PIX",
       statusLabel(item.status),
       item.message.replaceAll("\n", " "),
     ]);
@@ -234,7 +238,11 @@ export default function PurchaseTracker({
                 </span>
               </div>
               <p className="mt-3 text-xs uppercase tracking-[0.16em] text-ink-soft">
-                {item.paymentMethod === "credit_card" ? "Cartão" : "PIX"} ·{" "}
+                {item.paymentMethod === "credit_card"
+                  ? "Cartão"
+                  : item.paymentMethod === "store"
+                    ? "Loja online"
+                    : "PIX"} ·{" "}
                 {unique ? "item único" : "pode ser dado várias vezes"}
                 {gift && !gift.isActive ? " · já saiu da lista" : ""}
               </p>

@@ -29,6 +29,12 @@ export default function GiftCard({
           {gift.title}
         </h3>
 
+        {externalUrl ? (
+          <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-serenity-deep">
+            Também disponível para compra na loja
+          </p>
+        ) : null}
+
         <div className="mt-3 flex items-end justify-between gap-2 border-t border-ink/10 pt-3">
           <div>
             <span className="block text-[9px] uppercase tracking-[0.2em] text-ink-soft font-semibold">
@@ -62,15 +68,6 @@ export default function GiftCard({
               <span className="rounded-full border border-ink/15 px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-ink-soft">
                 Em reserva
               </span>
-            ) : externalUrl ? (
-              <a
-                href={externalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-cream transition-all hover:bg-serenity-deep hover:shadow-sm"
-              >
-                Presentear ↗
-              </a>
             ) : (
               <Link
                 href={`/presente/${gift.slug}`}

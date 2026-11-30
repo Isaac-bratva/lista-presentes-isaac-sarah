@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import CopyButton from "@/components/CopyButton";
@@ -39,11 +39,13 @@ export default function GiftCheckout({
   pix,
   creditCardUrl = "",
   whatsappNumber = "",
+  pixOnly = false,
 }: {
   gift: GiftInfo;
   pix: PixInfo;
   creditCardUrl?: string;
   whatsappNumber?: string;
+  pixOnly?: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<"form" | "payment">("form");
@@ -65,6 +67,16 @@ export default function GiftCheckout({
 
   const amountValid =
     !gift.isFlexible || (Number.parseFloat(customAmount.replace(",", ".")) || 0) >= 10;
+
+  // Quando o convidado vem da tela de escolha "PIX ou Loja",
+  // mantemos o nome e o recado já digitados e exibimos somente o PIX.
+  useEffect(() => {
+    if (!pixOnly) return;
+    const params = new URLSearchParams(window.location.search);
+    setGuestName(params.get("nome") ?? "");
+    setMessage(params.get("recado") ?? "");
+    setSelectedMethod("pix");
+  }, [pixOnly]);
 
   const finalAmountCents = contribution?.amountCents ?? amountCents;
 
@@ -229,7 +241,7 @@ export default function GiftCheckout({
             <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft block">
               Forma de pagamento preferida
             </span>
-            <div className="grid grid-cols-2 gap-3">
+            <div className={pixOnly ? "grid grid-cols-1 gap-3" : "grid grid-cols-2 gap-3"}>
               <button
                 type="button"
                 onClick={() => setSelectedMethod("pix")}
@@ -239,21 +251,25 @@ export default function GiftCheckout({
                     : "border-ink/20 bg-cream/40 text-ink hover:border-ink/40"
                 }`}
               >
-                <span className="font-bold text-sm tracking-wide">PIX</span>
+                <span className="font-bold text-sm tracking-wide">
+                  {pixOnly ? "Comprar PIX para os noivos" : "PIX"}
+                </span>
                 <span className="text-[11px] opacity-80">Instantâneo</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setSelectedMethod("credit_card")}
-                className={`flex flex-col items-center justify-center gap-1 p-3.5 rounded-2xl border text-center transition-all cursor-pointer ${
-                  selectedMethod === "credit_card"
-                    ? "border-ink bg-ink text-cream shadow-sm"
-                    : "border-ink/20 bg-cream/40 text-ink hover:border-ink/40"
-                }`}
-              >
-                <span className="font-bold text-sm tracking-wide">Cartão de Crédito</span>
-                <span className="text-[11px] opacity-80">Via WhatsApp</span>
-              </button>
+              {!pixOnly ? (
+                <button
+                  type="button"
+                  onClick={() => setSelectedMethod("credit_card")}
+                  className={`flex flex-col items-center justify-center gap-1 p-3.5 rounded-2xl border text-center transition-all cursor-pointer ${
+                    selectedMethod === "credit_card"
+                      ? "border-ink bg-ink text-cream shadow-sm"
+                      : "border-ink/20 bg-cream/40 text-ink hover:border-ink/40"
+                  }`}
+                >
+                  <span className="font-bold text-sm tracking-wide">Cartão de Crédito</span>
+                  <span className="text-[11px] opacity-80">Via WhatsApp</span>
+                </button>
+              ) : null}
             </div>
           </div>
 
@@ -300,20 +316,22 @@ export default function GiftCheckout({
             >
               Pagar com PIX
             </button>
-            <button
-              type="button"
-              onClick={() => setSelectedMethod("credit_card")}
-              className={`flex-1 rounded-full py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-all cursor-pointer ${
-                selectedMethod === "credit_card"
-                  ? "bg-ink text-cream shadow-sm"
-                  : "text-ink-soft hover:text-ink"
-              }`}
-            >
-              Cartão de Crédito
-            </button>
+            {!pixOnly ? (
+              <button
+                type="button"
+                onClick={() => setSelectedMethod("credit_card")}
+                className={`flex-1 rounded-full py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-all cursor-pointer ${
+                  selectedMethod === "credit_card"
+                    ? "bg-ink text-cream shadow-sm"
+                    : "text-ink-soft hover:text-ink"
+                }`}
+              >
+                Cartão de Crédito
+              </button>
+            ) : null}
           </div>
 
-          {selectedMethod === "pix" ? (
+          {selectedMethod === "pix" || pixOnly ? (
             <div className="space-y-6 animate-soft-in">
               <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-start">
                 <div className="mx-auto w-fit rounded-3xl border border-ink/15 bg-paper p-4 text-center">

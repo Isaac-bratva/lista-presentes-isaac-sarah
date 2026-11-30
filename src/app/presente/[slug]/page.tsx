@@ -8,11 +8,16 @@ import WeddingBadge from "@/components/WeddingBadge";
 import { getGiftBySlug, getSettings } from "@/lib/data";
 import { formatBRL } from "@/lib/utils";
 import GiftCheckout from "./GiftCheckout";
+import ExternalGiftChoice from "@/components/ExternalGiftChoice";
 import EditGiftLauncher from "./EditGiftLauncher";
+import { DELIVERY_ADDRESS } from "@/lib/delivery";
 
 export const dynamic = "force-dynamic";
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ metodo?: string }>;
+};
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -24,11 +29,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function GiftPage({ params }: PageProps) {
+export default async function GiftPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
+  const { metodo } = await searchParams;
   const [settings, gift] = await Promise.all([getSettings(), getGiftBySlug(slug)]);
 
   if (!gift || !gift.isActive) notFound();
+
+  const externalUrl = (gift.externalUrl ?? "").trim();
+  const hasExternal = externalUrl.length > 0;
+  const showPixCheckout = hasExternal && metodo === "pix";
 
   return (
     <div className="min-h-screen">
@@ -76,7 +86,9 @@ export default async function GiftPage({ params }: PageProps) {
                 <dt className="text-[10px] uppercase tracking-[0.22em] text-ink-soft font-semibold">
                   Formas de pagamento
                 </dt>
-                <dd className="font-display mt-1 text-2xl text-ink">PIX ou Cartão</dd>
+                <dd className="font-display mt-1 text-2xl text-ink">
+                  {hasExternal ? "PIX ou Loja" : "PIX ou Cartão"}
+                </dd>
               </div>
             </dl>
 
@@ -85,32 +97,36 @@ export default async function GiftPage({ params }: PageProps) {
                 Como funciona para presentear {settings.coupleTitle.replace(/\s*&\s*/, " e ")}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                Você pode optar por PIX instantâneo ou Cartão de Crédito (direcionamento para o WhatsApp dos noivos para envio do link de pagamento). Ao concluir, seu nome e seu recado ficam guardados com os noivos.
+                {hasExternal
+                  ? "Você pode enviar o valor por PIX para os noivos ou comprar o produto diretamente na loja online. Em ambos os casos, seu nome e seu recado ficam registrados com carinho."
+                  : "Você pode optar por PIX instantâneo ou Cartão de Crédito (direcionamento para o WhatsApp dos noivos para envio do link de pagamento). Ao concluir, seu nome e seu recado ficam guardados com os noivos."}
               </p>
             </div>
+
+            {hasExternal ? (
+              <div className="rounded-3xl border border-serenity-deep/30 bg-paper-blue/60 p-6">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-serenity-deep">
+                  Endereço de entrega dos presentes comprados na loja
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-ink">{DELIVERY_ADDRESS}</p>
+                <p className="mt-2 text-xs leading-relaxed text-ink-soft">
+                  Ao finalizar a compra na loja, cadastre este endereço para a entrega. Se escolher PIX, não é necessário enviar nada.
+                </p>
+              </div>
+            ) : null}
           </div>
 
           <div className="animate-rise delay-1 lg:sticky lg:top-28 lg:self-start">
-            {gift.externalUrl ? (
-              <div className="rounded-[32px] border border-ink/15 bg-paper p-8 text-center space-y-4">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-serenity-deep font-semibold">
-                  Compra direta na loja
-                </p>
-                <h2 className="font-display text-3xl text-ink">
-                  Este presente é adquirido diretamente no site da loja
-                </h2>
-                <p className="text-sm leading-relaxed text-ink-soft">
-                  Clique abaixo para abrir o produto escolhido na loja e finalizar sua compra por lá.
-                </p>
-                <a
-                  href={gift.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block rounded-full bg-ink px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-cream transition-colors hover:bg-serenity-deep"
-                >
-                  Ir para a loja comprar ↗
-                </a>
-              </div>
+            {hasExternal && !showPixCheckout ? (
+              <ExternalGiftChoice
+                gift={{
+                  id: gift.id,
+                  slug: gift.slug,
+                  title: gift.title,
+                  amountCents: gift.amountCents,
+                }}
+                externalUrl={externalUrl}
+              />
             ) : gift.isTaken ? (
               <div className="rounded-[32px] border border-ink/15 bg-paper p-8 text-center">
                 <p className="text-[11px] uppercase tracking-[0.22em] text-ink-soft">
@@ -153,6 +169,7 @@ export default async function GiftPage({ params }: PageProps) {
               }}
               creditCardUrl={settings.creditCardUrl ?? ""}
               whatsappNumber={settings.whatsappNumber ?? ""}
+              pixOnly={hasExternal}
             />
             )}
           </div>
