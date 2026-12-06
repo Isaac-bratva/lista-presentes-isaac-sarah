@@ -141,7 +141,7 @@ export default function ExternalGiftChoice({
                   : "border-ink/20 bg-cream/40 text-ink hover:border-ink/40"
               }`}
             >
-              <span className="font-bold text-sm tracking-wide">Comprar PIX para os noivos</span>
+              <span className="font-bold text-sm tracking-wide">Pagar o valor em PIX para os noivos</span>
               <span className="text-[11px] opacity-80">QR Code na hora</span>
             </button>
             <button
