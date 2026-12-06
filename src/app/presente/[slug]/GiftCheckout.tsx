@@ -252,7 +252,7 @@ export default function GiftCheckout({
                 }`}
               >
                 <span className="font-bold text-sm tracking-wide">
-                  {pixOnly ? "Comprar PIX para os noivos" : "PIX"}
+                  {pixOnly ? "Pagar o valor em PIX para os noivos" : "PIX"}
                 </span>
                 <span className="text-[11px] opacity-80">Instantâneo</span>
               </button>
